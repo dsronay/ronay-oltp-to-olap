@@ -93,9 +93,9 @@ async function initDashboard() {
       return;
     }
 
-    const w = 720;
-    const h = 250;
-    const pad = { top: 20, right: 20, bottom: 38, left: 66 };
+    const w = 960;
+    const h = 240;
+    const pad = { top: 18, right: 20, bottom: 34, left: 64 };
     const plotW = w - pad.left - pad.right;
     const plotH = h - pad.top - pad.bottom;
 
@@ -230,7 +230,7 @@ async function initDashboard() {
 
     renderSvgTrend("drilldown-svg", monthlyHtml, "gmv");
     renderTable("drilldown-sellers", [
-      { key: "seller_id", label: "Seller" },
+      { key: "seller_id", label: "Seller", fmt: (v) => `<span title="${v}">${String(v).slice(0, 10)}…${String(v).slice(-4)}</span>` },
       { key: "seller_city", label: "City" },
       { key: "seller_state", label: "State" },
       { key: "items_sold", label: "Items", fmt: fmtNum },
