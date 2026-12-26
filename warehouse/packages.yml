@@ -1,0 +1,3 @@
+# Optional dbt packages. MVP uses pure SQL/dbt-core without external package downloads
+# so builds remain 100% offline-reproducible.
+packages: []

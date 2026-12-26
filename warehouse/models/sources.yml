@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    description: Raw tables extracted from PostgreSQL source_oltp with ingestion metadata.
+    tables:
+      - name: customers
+        description: Raw customer records (one row per order-level customer_id).
+      - name: orders
+        description: Raw order header records.
+      - name: order_items
+        description: Raw order line-item records.
+      - name: products
+        description: Raw product catalog records.
+      - name: sellers
+        description: Raw seller records.
+      - name: payments
+        description: Raw order payment records.
+      - name: order_reviews
+        description: Raw customer order review records.
+      - name: geolocation
+        description: Raw Brazilian zip-code prefix coordinate samples.
+      - name: product_category_translation
+        description: Portuguese-to-English product category mapping.

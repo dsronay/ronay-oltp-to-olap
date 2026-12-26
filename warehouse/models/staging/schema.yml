@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: Standardized customer records (one row per order-level customer_id).
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: customer_unique_id
+        tests: [not_null]
+      - name: customer_state
+        tests: [not_null]
+
+  - name: stg_orders
+    description: Standardized order headers with typed timestamps and normalized status.
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: order_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [created, approved, invoiced, processing, shipped, delivered, unavailable, canceled]
+      - name: order_purchase_timestamp
+        tests: [not_null]
+
+  - name: stg_order_items
+    description: "Standardized order line items (grain: order_id + order_item_id)."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: order_item_id
+        tests: [not_null]
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: seller_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sellers')
+                field: seller_id
+
+  - name: stg_products
+    description: Standardized products with corrected spelling on length columns.
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+
+  - name: stg_sellers
+    description: Standardized seller directory.
+    columns:
+      - name: seller_id
+        tests: [not_null, unique]
+
+  - name: stg_payments
+    description: Standardized order payment records.
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: payment_sequential
+        tests: [not_null]
+      - name: payment_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [credit_card, boleto, voucher, debit_card, not_defined]
+
+  - name: stg_order_reviews
+    description: Standardized order reviews.
+    columns:
+      - name: review_id
+        tests: [not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: review_score
+        tests: [not_null]
+
+  - name: stg_geolocation
+    description: Deduplicated zip-code prefix coordinates (1 row per zip prefix).
+    columns:
+      - name: geolocation_zip_code_prefix
+        tests: [not_null, unique]
+
+  - name: stg_product_category_translation
+    description: Portuguese-to-English category translation table.
+    columns:
+      - name: product_category_name
+        tests: [not_null, unique]
+      - name: product_category_name_english
+        tests: [not_null]

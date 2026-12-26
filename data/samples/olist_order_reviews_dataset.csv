@@ -1,0 +1,4 @@
+review_id,order_id,review_score,review_comment_title,review_comment_message,review_creation_date,review_answer_timestamp
+rev_001,ord_001,5,Excelente,Produto chegou rapido,2024-01-16 00:00:00,2024-01-16 12:00:00
+rev_002,ord_002,3,Atrasou,Demorou um pouco mais que o previsto,2024-01-26 00:00:00,2024-01-27 09:00:00
+rev_003,ord_003,1,Cancelado,Pedido cancelado antes do envio,2024-02-06 00:00:00,2024-02-06 18:00:00

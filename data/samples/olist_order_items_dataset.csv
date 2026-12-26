@@ -1,0 +1,6 @@
+order_id,order_item_id,product_id,seller_id,shipping_limit_date,price,freight_value
+ord_001,1,prod_001,sell_001,2024-01-14 10:00:00,120.00,15.50
+ord_001,2,prod_002,sell_002,2024-01-14 10:00:00,45.00,10.00
+ord_002,1,prod_001,sell_001,2024-01-16 11:00:00,120.00,22.00
+ord_003,1,prod_003,sell_002,2024-02-09 08:20:00,80.00,12.00
+ord_004,1,prod_002,sell_001,2024-02-14 15:45:00,50.00,14.00

@@ -1,0 +1,5 @@
+order_id,customer_id,order_status,order_purchase_timestamp,order_approved_at,order_delivered_carrier_date,order_delivered_customer_date,order_estimated_delivery_date
+ord_001,cust_001,delivered,2024-01-10 10:00:00,2024-01-10 10:15:00,2024-01-11 14:00:00,2024-01-15 16:30:00,2024-01-20 00:00:00
+ord_002,cust_002,delivered,2024-01-12 11:00:00,2024-01-12 11:30:00,2024-01-13 09:00:00,2024-01-25 12:00:00,2024-01-22 00:00:00
+ord_003,cust_003,canceled,2024-02-05 08:20:00,2024-02-05 08:30:00,,,2024-02-15 00:00:00
+ord_004,cust_004,shipped,2024-02-10 15:45:00,2024-02-10 16:00:00,2024-02-12 10:00:00,,2024-02-20 00:00:00

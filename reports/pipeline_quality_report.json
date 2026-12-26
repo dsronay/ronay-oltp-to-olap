@@ -1,0 +1,60 @@
+{
+  "generated_at": "2026-12-26T07:50:22Z",
+  "status": "PASSED",
+  "duckdb_file_size_bytes": 192950272,
+  "stage_durations_seconds": {
+    "validate_dataset": 1.5644,
+    "load_postgres": 12.7732,
+    "extract_bronze": 20.0879,
+    "dbt_run": 19.2087,
+    "dbt_test": 10.5667,
+    "export_dashboard": 0.0651,
+    "total_pipeline": 64.2662
+  },
+  "dbt_tests": {
+    "passed": 88,
+    "failed": 0
+  },
+  "layer_row_counts": {
+    "bronze": {
+      "customers": 99441,
+      "orders": 99441,
+      "order_items": 112650,
+      "products": 32951,
+      "sellers": 3095,
+      "payments": 103886,
+      "order_reviews": 99224,
+      "geolocation": 1000163,
+      "product_category_translation": 71
+    },
+    "silver": {
+      "stg_orders": 99441,
+      "stg_order_items": 112650,
+      "stg_geolocation": 19015,
+      "int_orders_enriched": 99441,
+      "int_products_enriched": 32951
+    },
+    "gold": {
+      "dim_customer": 99441,
+      "dim_product": 32951,
+      "dim_seller": 3095,
+      "dim_date": 4018,
+      "fct_orders": 99441,
+      "fct_order_items": 112650,
+      "fct_payments": 103886,
+      "fct_reviews": 99224
+    }
+  },
+  "null_rates_pct": {
+    "orders_delivered_customer_date_null_pct": 2.98,
+    "products_category_null_pct": 1.85,
+    "reviews_comment_message_null_pct": 58.71
+  },
+  "geolocation_dedup_reduction": 981148,
+  "reconciliation": {
+    "orders_row_match": true,
+    "order_items_row_match": true,
+    "items_gmv_match": true,
+    "payment_value_match": true
+  }
+}

@@ -1,0 +1,6 @@
+order_id,payment_sequential,payment_type,payment_installments,payment_value
+ord_001,1,credit_card,3,150.50
+ord_001,2,voucher,1,40.00
+ord_002,1,boleto,1,142.00
+ord_003,1,credit_card,1,92.00
+ord_004,1,debit_card,1,64.00

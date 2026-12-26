@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olist OLTP-to-OLAP Executive Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>E-Commerce Analytics Platform (OLTP &rarr; OLAP)</h1>
+      <p class="subtitle">PostgreSQL &rarr; DuckDB Bronze / Silver / Gold &bull; Static BI Export (Cloudflare Pages Ready)</p>
+    </div>
+    <div class="meta-badge" id="meta-badge">Loading metadata...</div>
+  </header>
+
+  <div class="disclaimer" id="disclaimer"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Dashboard pages">
+    <button class="tab active" data-page="overview" role="tab" aria-selected="true">1. Executive Overview</button>
+    <button class="tab" data-page="products" role="tab" aria-selected="false">2. Product &amp; Seller</button>
+    <button class="tab" data-page="geography" role="tab" aria-selected="false">3. Customer &amp; Geography</button>
+    <button class="tab" data-page="delivery" role="tab" aria-selected="false">4. Delivery &amp; Reviews</button>
+  </nav>
+
+  <main>
+    <section class="page active" id="page-overview">
+      <div class="kpi-grid" id="kpi-overview"></div>
+      <div class="panel-grid">
+        <article class="panel">
+          <h2>Monthly GMV Trend (BRL)</h2>
+          <p class="metric-def">Definition: Sum of <code>order_items_gmv</code> (item price excl. freight) by purchase month.</p>
+          <div id="chart-monthly-gmv" class="bar-list"></div>
+        </article>
+        <article class="panel">
+          <h2>Order Status Distribution (Orders)</h2>
+          <p class="metric-def">Definition: Count of distinct <code>order_id</code> in <code>gold.fct_orders</code> by status.</p>
+          <div id="chart-order-status" class="bar-list"></div>
+        </article>
+        <article class="panel">
+          <h2>Payment Method Distribution (BRL)</h2>
+          <p class="metric-def">Definition: Sum of <code>payment_value</code> in <code>gold.fct_payments</code>.</p>
+          <div id="chart-payments" class="bar-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" id="page-products">
+      <div class="panel-grid">
+        <article class="panel">
+          <h2>Sales by Category (BRL Item GMV)</h2>
+          <p class="metric-def">Note: Untranslated categories retain Portuguese names instead of being dropped.</p>
+          <div id="chart-categories" class="bar-list"></div>
+        </article>
+        <article class="panel">
+          <h2>Top Sellers by Order-Item Volume</h2>
+          <p class="metric-def">Definition: Count of <code>order_item_id</code> lines and sum of <code>item_price</code> per seller.</p>
+          <div id="table-sellers"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" id="page-geography">
+      <div class="panel-grid">
+        <article class="panel">
+          <h2>Orders by Customer State</h2>
+          <p class="metric-def">Definition: Orders grouped by <code>customer_state</code>; repeat customers use <code>customer_unique_id</code>.</p>
+          <div id="chart-geo-orders" class="bar-list"></div>
+        </article>
+        <article class="panel">
+          <h2>Customer &amp; Repeat Buyer Summary by State</h2>
+          <p class="metric-def">Repeat buyer = <code>customer_unique_id</code> with &gt; 1 distinct order in the observed window.</p>
+          <div id="table-geography"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="page" id="page-delivery">
+      <div class="kpi-grid" id="kpi-delivery"></div>
+      <div class="panel-grid">
+        <article class="panel">
+          <h2>Review Score Distribution (1&ndash;5 Stars)</h2>
+          <p class="metric-def">Definition: Count of submitted reviews in <code>gold.fct_reviews</code>.</p>
+          <div id="chart-reviews" class="bar-list"></div>
+        </article>
+        <article class="panel">
+          <h2>Delivery Performance by State (Days &amp; Late %)</h2>
+          <p class="metric-def">Definition: Actual days from purchase to customer delivery; late = delivered after estimated date.</p>
+          <div id="table-delivery-geo"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
