@@ -148,6 +148,74 @@ def build_dashboard_payload(duckdb_path: Path) -> dict[str, Any]:
                 ORDER BY review_score DESC
                 """
             ),
+            "monthly_category_metrics": _query_dicts(
+                """
+                SELECT
+                    d.year_month,
+                    p.product_category_name_english AS category,
+                    COUNT(DISTINCT f.order_id) AS order_count,
+                    COUNT(*) AS items_sold,
+                    SUM(f.item_price)::DOUBLE AS item_gmv,
+                    SUM(f.freight_value)::DOUBLE AS freight_value
+                FROM gold.fct_order_items AS f
+                INNER JOIN gold.dim_product AS p
+                    ON f.product_key = p.product_key
+                INNER JOIN gold.dim_date AS d
+                    ON f.order_date_key = d.date_key
+                GROUP BY d.year_month, p.product_category_name_english
+                ORDER BY d.year_month, item_gmv DESC
+                """
+            ),
+            "monthly_status_metrics": _query_dicts(
+                """
+                SELECT
+                    d.year_month,
+                    f.order_status,
+                    COUNT(*) AS order_count
+                FROM gold.fct_orders AS f
+                INNER JOIN gold.dim_date AS d
+                    ON f.order_date_key = d.date_key
+                GROUP BY d.year_month, f.order_status
+                ORDER BY d.year_month, order_count DESC
+                """
+            ),
+            "category_top_sellers": _query_dicts(
+                """
+                WITH ranked AS (
+                    SELECT
+                        p.product_category_name_english AS category,
+                        s.seller_id,
+                        s.seller_city,
+                        s.seller_state,
+                        COUNT(*) AS items_sold,
+                        SUM(f.item_price)::DOUBLE AS item_gmv,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY p.product_category_name_english
+                            ORDER BY COUNT(*) DESC, SUM(f.item_price) DESC
+                        ) AS rn
+                    FROM gold.fct_order_items AS f
+                    INNER JOIN gold.dim_product AS p
+                        ON f.product_key = p.product_key
+                    INNER JOIN gold.dim_seller AS s
+                        ON f.seller_key = s.seller_key
+                    GROUP BY
+                        p.product_category_name_english,
+                        s.seller_id,
+                        s.seller_city,
+                        s.seller_state
+                )
+                SELECT
+                    category,
+                    seller_id,
+                    seller_city,
+                    seller_state,
+                    items_sold,
+                    item_gmv
+                FROM ranked
+                WHERE rn <= 5
+                ORDER BY category, items_sold DESC, item_gmv DESC
+                """
+            ),
         }
 
 

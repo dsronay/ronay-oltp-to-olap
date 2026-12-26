@@ -17,6 +17,19 @@
 
   <div class="disclaimer" id="disclaimer"></div>
 
+  <section class="filter-bar" aria-label="Period filter">
+    <div class="filter-group">
+      <label for="filter-start-month">From</label>
+      <select id="filter-start-month"></select>
+    </div>
+    <div class="filter-group">
+      <label for="filter-end-month">To</label>
+      <select id="filter-end-month"></select>
+    </div>
+    <button type="button" class="btn-secondary" id="filter-reset">Reset Period</button>
+    <span class="filter-summary" id="filter-summary">All months</span>
+  </section>
+
   <nav class="tabs" role="tablist" aria-label="Dashboard pages">
     <button class="tab active" data-page="overview" role="tab" aria-selected="true">1. Executive Overview</button>
     <button class="tab" data-page="products" role="tab" aria-selected="false">2. Product &amp; Seller</button>
@@ -28,19 +41,28 @@
     <section class="page active" id="page-overview">
       <div class="kpi-grid" id="kpi-overview"></div>
       <div class="panel-grid">
-        <article class="panel">
-          <h2>Monthly GMV Trend (BRL)</h2>
-          <p class="metric-def">Definition: Sum of <code>order_items_gmv</code> (item price excl. freight) by purchase month.</p>
-          <div id="chart-monthly-gmv" class="bar-list"></div>
+        <article class="panel panel-wide">
+          <div class="panel-header-row">
+            <div>
+              <h2>Monthly Trend (GMV, Orders &amp; Late Rate)</h2>
+              <p class="metric-def">Interactive trend for the selected period. Hover or tap any point for exact monthly values.</p>
+            </div>
+            <div class="metric-toggle" role="group" aria-label="Trend metric">
+              <button type="button" class="toggle-btn active" data-trend="gmv">GMV (BRL)</button>
+              <button type="button" class="toggle-btn" data-trend="orders">Orders</button>
+              <button type="button" class="toggle-btn" data-trend="late">Late %</button>
+            </div>
+          </div>
+          <div id="chart-monthly-trend" class="svg-chart-wrap"></div>
         </article>
         <article class="panel">
           <h2>Order Status Distribution (Orders)</h2>
-          <p class="metric-def">Definition: Count of distinct <code>order_id</code> in <code>gold.fct_orders</code> by status.</p>
+          <p class="metric-def">Count of distinct <code>order_id</code> in <code>gold.fct_orders</code> for the selected period.</p>
           <div id="chart-order-status" class="bar-list"></div>
         </article>
         <article class="panel">
           <h2>Payment Method Distribution (BRL)</h2>
-          <p class="metric-def">Definition: Sum of <code>payment_value</code> in <code>gold.fct_payments</code>.</p>
+          <p class="metric-def">Full-dataset distribution of <code>payment_value</code> in <code>gold.fct_payments</code>.</p>
           <div id="chart-payments" class="bar-list"></div>
         </article>
       </div>
@@ -50,13 +72,25 @@
       <div class="panel-grid">
         <article class="panel">
           <h2>Sales by Category (BRL Item GMV)</h2>
-          <p class="metric-def">Note: Untranslated categories retain Portuguese names instead of being dropped.</p>
-          <div id="chart-categories" class="bar-list"></div>
+          <p class="metric-def">Filtered by period. Click or tap any category to open its monthly trend &amp; top sellers.</p>
+          <div id="chart-categories" class="bar-list interactive-bars"></div>
         </article>
         <article class="panel">
-          <h2>Top Sellers by Order-Item Volume</h2>
-          <p class="metric-def">Definition: Count of <code>order_item_id</code> lines and sum of <code>item_price</code> per seller.</p>
-          <div id="table-sellers"></div>
+          <div class="panel-header-row">
+            <div>
+              <h2 id="drilldown-title">Category Drill-Down</h2>
+              <p class="metric-def" id="drilldown-subtitle">Select a category on the left to inspect its monthly trend and top sellers.</p>
+            </div>
+            <button type="button" class="btn-secondary hidden" id="drilldown-clear">Clear</button>
+          </div>
+          <div id="category-drilldown-body">
+            <div class="empty-state">Tap any category bar to view item GMV trend, average item price, freight, and top 5 sellers.</div>
+          </div>
+        </article>
+        <article class="panel panel-wide">
+          <h2>Top Sellers by Order-Item Volume (Full Dataset)</h2>
+          <p class="metric-def">Count of <code>order_item_id</code> lines and sum of <code>item_price</code> per seller.</p>
+          <div id="table-sellers" class="table-wrap"></div>
         </article>
       </div>
     </section>
@@ -64,14 +98,14 @@
     <section class="page" id="page-geography">
       <div class="panel-grid">
         <article class="panel">
-          <h2>Orders by Customer State</h2>
-          <p class="metric-def">Definition: Orders grouped by <code>customer_state</code>; repeat customers use <code>customer_unique_id</code>.</p>
+          <h2>Orders by Customer State (Full Dataset)</h2>
+          <p class="metric-def">Orders grouped by <code>customer_state</code>; repeat customers use <code>customer_unique_id</code>.</p>
           <div id="chart-geo-orders" class="bar-list"></div>
         </article>
         <article class="panel">
           <h2>Customer &amp; Repeat Buyer Summary by State</h2>
           <p class="metric-def">Repeat buyer = <code>customer_unique_id</code> with &gt; 1 distinct order in the observed window.</p>
-          <div id="table-geography"></div>
+          <div id="table-geography" class="table-wrap"></div>
         </article>
       </div>
     </section>
@@ -81,13 +115,13 @@
       <div class="panel-grid">
         <article class="panel">
           <h2>Review Score Distribution (1&ndash;5 Stars)</h2>
-          <p class="metric-def">Definition: Count of submitted reviews in <code>gold.fct_reviews</code>.</p>
+          <p class="metric-def">Count of submitted reviews in <code>gold.fct_reviews</code>.</p>
           <div id="chart-reviews" class="bar-list"></div>
         </article>
         <article class="panel">
           <h2>Delivery Performance by State (Days &amp; Late %)</h2>
-          <p class="metric-def">Definition: Actual days from purchase to customer delivery; late = delivered after estimated date.</p>
-          <div id="table-delivery-geo"></div>
+          <p class="metric-def">Actual days from purchase to customer delivery; late = delivered after estimated date.</p>
+          <div id="table-delivery-geo" class="table-wrap"></div>
         </article>
       </div>
     </section>

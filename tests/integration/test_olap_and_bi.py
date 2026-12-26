@@ -45,3 +45,6 @@ def test_dashboard_export_reconciles_with_gold_kpis(tmp_path: Path) -> None:
     assert payload["kpis"]["items_sold"] == items
     assert payload["kpis"]["total_gmv"] == round(gmv, 2)
     assert payload["kpis"]["total_payment_value"] == round(pay, 2)
+    assert sum(r["items_sold"] for r in payload["monthly_category_metrics"]) == items
+    assert sum(r["order_count"] for r in payload["monthly_status_metrics"]) == orders
+    assert len(payload["category_top_sellers"]) > 0
